@@ -16,31 +16,19 @@ const loginSchema = yup.object({
     .required("Пароль обов'язковий"),
 })
 
-const registerSchema = loginSchema.shape({
-  confirmPassword: yup
-    .string()
-    .oneOf([yup.ref('password')], 'Паролі не збігаються')
-    .required('Підтвердіть пароль'),
-})
-
-type LoginFormValues = yup.InferType<typeof loginSchema>
-type RegisterFormValues = yup.InferType<typeof registerSchema>
-type FormValues = LoginFormValues | RegisterFormValues
+export type LoginFormValues = yup.InferType<typeof loginSchema>
 
 type Props = {
-  mode: 'login' | 'register'
-  onSubmit: (data: FormValues) => void
+  onSubmit: (data: LoginFormValues) => void
 }
 
-export const LoginForm = ({ mode, onSubmit }: Props) => {
-  const schema = mode === 'login' ? loginSchema : registerSchema
-
+export const LoginForm = ({ onSubmit }: Props) => {
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: yupResolver(schema),
+  } = useForm<LoginFormValues>({
+    resolver: yupResolver(loginSchema),
     mode: 'onTouched',
   })
 
@@ -86,43 +74,12 @@ export const LoginForm = ({ mode, onSubmit }: Props) => {
         )}
       </div>
 
-      {mode === 'register' && (
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Підтвердити пароль</Label>
-          <Input
-            id="confirmPassword"
-            type="password"
-            placeholder="••••••••"
-            {...register('confirmPassword' as keyof FormValues)}
-            aria-invalid={
-              !!(errors as { confirmPassword?: { message?: string } })
-                .confirmPassword
-            }
-            className={
-              (errors as { confirmPassword?: { message?: string } })
-                .confirmPassword
-                ? 'border-red-500 focus-visible:ring-red-500/30'
-                : ''
-            }
-          />
-          {(errors as { confirmPassword?: { message?: string } })
-            .confirmPassword && (
-            <p className="text-xs text-red-500">
-              {
-                (errors as { confirmPassword?: { message?: string } })
-                  .confirmPassword?.message
-              }
-            </p>
-          )}
-        </div>
-      )}
-
       <Button
         type="submit"
         className="w-full"
         disabled={isSubmitting}
       >
-        {mode === 'login' ? 'Увійти' : 'Зареєструватися'}
+        Увійти
       </Button>
     </form>
   )

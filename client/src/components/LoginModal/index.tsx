@@ -7,6 +7,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { LoginForm } from '@/components/LoginForm'
+import { RegisterForm } from '@/components/RegisterForm'
 
 type Props = {
   open: boolean
@@ -19,7 +20,7 @@ type Mode = 'login' | 'register'
 export const LoginModal = ({ open, onOpenChange, onSuccess }: Props) => {
   const [mode, setMode] = useState<Mode>('login')
 
-  const handleSubmit = () => {
+  const handleLoginSubmit = () => {
     onSuccess()
     onOpenChange(false)
   }
@@ -46,10 +47,11 @@ export const LoginModal = ({ open, onOpenChange, onSuccess }: Props) => {
           </DialogDescription>
         </DialogHeader>
 
-        <LoginForm
-          mode={mode}
-          onSubmit={handleSubmit}
-        />
+        {mode === 'login' ? (
+          <LoginForm onSubmit={handleLoginSubmit} />
+        ) : (
+          <RegisterForm />
+        )}
 
         <div className="text-center text-sm text-gray-500 mt-2">
           {mode === 'login' ? (
